@@ -15,10 +15,11 @@ tiled:
   - name: PYTHONPATH
     value: /deploy/
   image:
-    tag: 0.2.7
+    repository: ghcr.io/diamondlightsource/dls-tiled
+    tag: 0.5.0
   config:
     database:
-      uri: "sqlite:///file:authdb?mode=memory&cache=shared&uri=true"
+      uri: "postgresql+asyncpg://postgres:${POSTGRESQL_PASSWORD}@p46-tiled-postgres:5432/auth"
       init_if_not_exists: true
     authentication:
       secret_keys:
@@ -32,8 +33,11 @@ tiled:
           device_flow_client_id: tiled-cli
           well_known_uri: "https://identity.diamond.ac.uk/realms/dls/.well-known/openid-configuration"
           confirmation_message: "You have logged in with identity-test.diamond.ac.uk as {id}."
+          scopes_map:
+            read: ["read:metadata", "read:data"]
+            write: ["write:metadata", "write:data","create:node","register"]
     access_control:
-      access_policy: "access_policy.dls:DiamondOpenPolicyAgentAuthorizationPolicy"
+      access_policy: "dls_tiled.policy:DiamondOpenPolicyAgentAuthorizationPolicy"
       args:
         authorization_provider: http://p46-tiled-authz/v1/data/diamond/policy/
         token_audience: account
@@ -59,6 +63,10 @@ tiled:
           #
           # separately.
           init_if_not_exists: true
+    # Websocket subscriptions (/api/v1/stream/single/...) need a streaming cache. The image
+    # runs `tiled serve --scalable`, which refuses an in-memory one, so use redis (templates/redis.yaml).
+    streaming_cache:
+      uri: "redis://p46-tiled-redis:6379"
   ingress:
     enabled: false
     className: "nginx"
@@ -84,9 +92,6 @@ tiled:
   # - name: storage
   #   mountPath: "/storage"
   #   readOnly: false
-  - name: access-policy
-    mountPath: /deploy/access_policy
-    readOnly: true
   volumes:
   - hostPath:
       path: /exports/mybeamline
@@ -95,16 +100,15 @@ tiled:
   # - name: storage
   #   persistentVolumeClaim:
   #     claimName: tiled-storage-pvc
-  - name: access-policy
-    configMap:
-      name: tiled-access-policy
 
 glazed:
   image:
-    # TODO: Update to latest glazed after
-    # https://github.com/DiamondLightSource/glazed/pull/98 merged and released
+    # TODO: switch back to ghcr.io/diamondlightsource/glazed once released. This build
+    # (https://github.com/ZohebShaikh/glazed/tree/tiled-ws-first-frame-auth) sends the proxy's
+    # bearer token to Tiled as first-message auth, which Tiled's websocket needs, and adds
+    # `start` to nodeEvents.
     repository: ghcr.io/zohebshaikh/glazed
-    tag: "0.1.3"
+    tag: "tiled-ws-dc129d8"
   customConfig:
     enabled: true
     toml: |-
@@ -131,9 +135,21 @@ oauth2:
     configFile: |-
       skip_provider_button = true
       skip_jwt_bearer_tokens = true
+      skip_auth_preflight = true
       cookie_refresh="1m"
       cookie_expire="30m"
       email_domains = [ "*" ]
+      skip_auth_routes=[
+      "GET=^/tiled-ui-settings",
+      "GET=^/healthz",
+      "GET=manifest\\.json$",
+      "^/api/v1/auth/provider/",
+      "POST=^/api/v1/auth/session/(refresh|revoke)$",
+      "GET=^/api/v1/?$",
+      "GET=^/api/v1/stream/",
+      "^/zarr/.*"
+      ]
+      api_routes=["^/api/"]
       whitelist_domains=["identity.diamond.ac.uk"]
   ingress:
     enabled: true
@@ -224,23 +240,3 @@ postgres:
       requests:
         cpu: "0.5"
         memory: 1G
-
-
-authz:
-    orgData:
-      enabled: true
-      bundlerSecret:
-        name: tiled-secret
-        key: authz-bearer-token
-
-    extraBundles:
-      application-policy:
-        service: ghcr
-        resource: ghcr.io/diamondlightsource/authz-policy:0.0.21
-        polling:
-          min_delay_seconds: 30
-          max_delay_seconds: 120
-    
-    extraEnv:
-      - name: ISSUER
-        value: https://identity.diamond.ac.uk/realms/dls
