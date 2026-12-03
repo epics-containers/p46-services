@@ -16,24 +16,24 @@ p46:
             name: p46-blueapi
             port: 80
 
+      # Tiled and glazed go through the p46-tiled ingress and its oauth2-proxy, which accepts
+      # the bearer token this proxy injects (skip_jwt_bearer_tokens).
       - id: tiled
         path: /api/data/
         rewriteTarget: /api/v1/
         target:
-          service:
-            name: p46-tiled
-            port: 8000
+          external:
+            uri: https://p46-tiled.diamond.ac.uk
 
       # Live Tiled events: Tiled's websocket rejects the bearer header this proxy injects;
-      # glazed turns it into Tiled's first-message auth.
+      # glazed turns it into Tiled's first-message auth. p46-tiled serves glazed at /glazed/.
       - id: glazed
         path: /api/glazed/
-        rewriteTarget: /
+        rewriteTarget: /glazed/
         ws: true
         target:
-          service:
-            name: p46-tiled-glazed
-            port: 3000
+          external:
+            uri: https://p46-tiled.diamond.ac.uk
 
       - id: supergraph
         path: /api/supergraph

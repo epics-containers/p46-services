@@ -157,6 +157,9 @@ oauth2:
       - p46-tiled.diamond.ac.uk
     annotations:
       nginx.ingress.kubernetes.io/proxy-buffer-size: "8k"
+      # Keep websocket subscriptions (glazed /glazed/subscribe, Tiled /api/v1/stream) open when idle
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
     path: /
     pathType: Prefix
   alphaConfig:
