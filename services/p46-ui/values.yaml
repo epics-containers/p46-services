@@ -1,3 +1,61 @@
 p46:
   ui-base:
     identityProvider: prod
+    # No ingress/client of its own yet: the UI takes over blueapi's host and Keycloak client
+    # (p46Blueapi, blueapi-secret); p46-blueapi's own oauth2 ingress is disabled.
+    host: p46-blueapi.diamond.ac.uk
+
+    # The chart default reaches blueapi via its public host, which is now this UI, so go to
+    # the blueapi service directly. A list replaces the chart's, so all upstreams are repeated.
+    upstreams:
+      - id: blueapi
+        path: /api/blueapi/
+        rewriteTarget: /
+        target:
+          service:
+            name: p46-blueapi
+            port: 80
+
+      - id: tiled
+        path: /api/data/
+        rewriteTarget: /api/v1/
+        target:
+          service:
+            name: p46-tiled
+            port: 8000
+
+      # Live Tiled events: Tiled's websocket rejects the bearer header this proxy injects;
+      # glazed turns it into Tiled's first-message auth.
+      - id: glazed
+        path: /api/glazed/
+        rewriteTarget: /
+        ws: true
+        target:
+          service:
+            name: p46-tiled-glazed
+            port: 3000
+
+      - id: supergraph
+        path: /api/supergraph
+        rewriteTarget: /graphql
+        passHostHeader: false
+        target:
+          external:
+            uri: https://graph.diamond.ac.uk
+
+    oauth2-proxy:
+      # Credentials from blueapi-secret instead of ui-keycloak-secret
+      proxyVarsAsSecrets: false
+      extraEnv:
+        - name: OAUTH2_PROXY_CLIENT_ID
+          value: p46Blueapi
+        - name: OAUTH2_PROXY_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: blueapi-secret
+              key: client-secret
+        - name: OAUTH2_PROXY_COOKIE_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: blueapi-secret
+              key: cookie-secret

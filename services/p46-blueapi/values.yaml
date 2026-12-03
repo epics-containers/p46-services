@@ -114,7 +114,9 @@ oauth2:
       ]
       whitelist_domains=["identity.diamond.ac.uk"]
   ingress:
-    enabled: true
+    # p46-blueapi.diamond.ac.uk now serves the p46 Atlas UI (services/p46-ui), which proxies
+    # /api/blueapi/ to blueapi with this same Keycloak client and secret.
+    enabled: false
     hosts:
       - p46-blueapi.diamond.ac.uk
     annotations:
