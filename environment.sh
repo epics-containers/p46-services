@@ -32,6 +32,14 @@ fi
 # enable shell completion for ec commands
 source <(ec --show-completion ${SHELL})
 
+# environment modules exist only inside DLS: elsewhere the module commands
+# in section 3 do nothing, and kubectl uses its current context
+unset _ec_no_module
+if ! command -v module > /dev/null 2>&1; then
+    function module { :; }
+    _ec_no_module=true
+fi
+
 
 #### SECTION 3. Configure Kubernetes Cluster ###################################
 
@@ -48,5 +56,7 @@ kubectl version
 
 # enable shell completion for k8s tools
 if [ -n "$ZSH_VERSION" ]; then SHELL=zsh; fi
+# drop the no-op module command that section 2 defines outside DLS
+if [ -n "${_ec_no_module:-}" ]; then unset -f module; unset _ec_no_module; fi
 source <(helm completion $(basename ${SHELL}))
 source <(kubectl completion $(basename ${SHELL}))

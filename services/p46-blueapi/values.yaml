@@ -59,14 +59,14 @@ blueapi:
         enabled: true
 
     oidc:
-      well_known_url: "https://identity.diamond.ac.uk/realms/dls/.well-known/openid-configuration"
+      issuer: "https://identity.diamond.ac.uk/realms/dls"
       client_id: "blueapiCli"
       client_audience: "account"
       logout_redirect_endpoint: "oauth2/sign_out"
     
     
     numtracker:
-      url: https://numtracker-staging.diamond.ac.uk/graphql
+      url: https://numtracker.diamond.ac.uk/graphql
     
     
     tiled:
@@ -111,6 +111,9 @@ oauth2:
       skip_auth_routes=[
       "GET=^/config/oidc",
       "GET=^/healthz",
+      ]
+      api_routes=[
+      "^/api/v1/"
       ]
       whitelist_domains=["identity.diamond.ac.uk"]
   ingress:
