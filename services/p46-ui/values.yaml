@@ -5,6 +5,11 @@ p46:
     # (p46Blueapi, blueapi-secret); p46-blueapi's own oauth2 ingress is disabled.
     host: p46-blueapi.diamond.ac.uk
 
+    # Rebuild of 539ba56 with p46 and app-shell sharing one react-router (two copies crashed
+    # with "useLocation() may be used only in the context of a <Router>").
+    image:
+      tag: 0.1.0-dev.539ba56-routerfix
+
     # The chart default reaches blueapi via its public host, which is now this UI, so go to
     # the blueapi service directly. A list replaces the chart's, so all upstreams are repeated.
     upstreams:
