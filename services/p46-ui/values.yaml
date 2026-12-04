@@ -2,7 +2,7 @@ p46:
   ui-base:
     identityProvider: prod
     # No ingress/client of its own yet: the UI takes over blueapi's host and Keycloak client
-    # (p46Blueapi, blueapi-secret); p46-blueapi's own oauth2 ingress is disabled.
+    # (p46-blueapi, blueapi-secret); p46-blueapi's own oauth2 ingress is disabled.
     host: p46-blueapi.diamond.ac.uk
 
     # Rebuild of 539ba56 with p46 and app-shell sharing one react-router (two copies crashed
@@ -53,7 +53,7 @@ p46:
       proxyVarsAsSecrets: false
       extraEnv:
         - name: OAUTH2_PROXY_CLIENT_ID
-          value: p46Blueapi
+          value: p46-blueapi
         - name: OAUTH2_PROXY_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
