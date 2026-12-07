@@ -106,9 +106,9 @@ glazed:
     # TODO: switch back to ghcr.io/diamondlightsource/glazed once released. This build
     # (https://github.com/ZohebShaikh/glazed/tree/tiled-ws-first-frame-auth) sends the proxy's
     # bearer token to Tiled as first-message auth, which Tiled's websocket needs, and adds
-    # `start` to nodeEvents.
+    # `start` to nodeEvents. It also accepts Tiled's array-ref events (file-backed detectors).
     repository: ghcr.io/zohebshaikh/glazed
-    tag: "tiled-ws-dc129d8"
+    tag: "tiled-ws-3689db0"
   customConfig:
     enabled: true
     toml: |-

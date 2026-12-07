@@ -1,4 +1,10 @@
 blueapi:
+  image:
+    # TODO: drop once released. Built from
+    # https://github.com/DiamondLightSource/blueapi/tree/return-tiled-node (2a20ca6), which returns
+    # the Tiled path of a submitted task, for the p46 UI to subscribe to.
+    repository: ghcr.io/zohebshaikh/blueapi
+    tag: "1.22.1-dev46"
   debug:
     enabled: true  
   ingress:
