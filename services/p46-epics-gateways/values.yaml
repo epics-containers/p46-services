@@ -27,3 +27,9 @@ epics-gateways:
       operator: Equal
       value: training-rig
       effect: NoSchedule
+
+  # on a cluster with hostNetwork: false, the gateways can't find IOCs added
+  # after they started by broadcast, so restart them whenever an IOC service
+  # is created in the namespace. A restarted IOC keeps its service and needs
+  # no restart.
+  # restartOnNewIocs: true
