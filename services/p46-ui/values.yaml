@@ -1,17 +1,16 @@
 p46:
   ui-base:
     identityProvider: prod
-    # No ingress/client of its own yet: the UI takes over blueapi's host and Keycloak client
-    # (p46-blueapi, blueapi-secret); p46-blueapi's own oauth2 ingress is disabled.
-    host: p46-blueapi.diamond.ac.uk
+    # No Keycloak client of its own yet: the UI shares blueapi's (p46-blueapi, blueapi-secret).
+    host: p46.diamond.ac.uk
 
     # Adds the Count page, which needs blueapi to return tiled_path (see p46-blueapi). The chart
     # itself is unchanged since 539ba56.
     image:
       tag: 0.1.0-dev.192cb5c
 
-    # The chart default reaches blueapi via its public host, which is now this UI, so go to
-    # the blueapi service directly. A list replaces the chart's, so all upstreams are repeated.
+    # Go to the blueapi service directly rather than through its public host.
+    # A list replaces the chart's, so all upstreams are repeated.
     upstreams:
       - id: blueapi
         path: /api/blueapi/
