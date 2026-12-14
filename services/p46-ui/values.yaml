@@ -9,16 +9,16 @@ p46:
     image:
       tag: 0.1.0-dev.192cb5c
 
-    # Go to the blueapi service directly rather than through its public host.
     # A list replaces the chart's, so all upstreams are repeated.
     upstreams:
+      # Blueapi goes through the p46-blueapi ingress and its oauth2-proxy, which accepts the
+      # bearer token this proxy injects (skip_jwt_bearer_tokens).
       - id: blueapi
         path: /api/blueapi/
         rewriteTarget: /
         target:
-          service:
-            name: p46-blueapi
-            port: 80
+          external:
+            uri: https://p46-blueapi.diamond.ac.uk
 
       # Tiled and glazed go through the p46-tiled ingress and its oauth2-proxy, which accepts
       # the bearer token this proxy injects (skip_jwt_bearer_tokens).

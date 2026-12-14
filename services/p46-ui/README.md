@@ -10,7 +10,7 @@ yet, so it shares blueapi's: client `p46Blueapi`, with `client-secret` and
 `https://p46.diamond.ac.uk/oauth2/callback` as a valid redirect URI.
 
 Blueapi keeps its own ingress at `https://p46-blueapi.diamond.ac.uk`, and the UI
-reaches it at `/api/blueapi/` through the `p46-blueapi` service inside the cluster.
+proxies `/api/blueapi/` to it.
 
 Needs p46-tiled with a `streaming_cache` (it has redis) and glazed with
 first-message auth (see p46-tiled values).
