@@ -1,4 +1,4 @@
 uv
-urllib3<2.8.1
+urllib3<2.8.2
 Kodman
 ibek==4.14.1
