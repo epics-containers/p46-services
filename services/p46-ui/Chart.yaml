@@ -1,0 +1,12 @@
+apiVersion: v2
+name: p46-ui
+description: P46 UI
+version: 0.1.0
+appVersion: "0.1.0"
+
+dependencies:
+  # TODO: switch to oci://ghcr.io/diamondlightsource/atlas/charts once the p46 app is released
+  # from atlas. This build is https://github.com/ZohebShaikh/atlas/tree/p46-tiled-stream.
+  - name: p46
+    repository: "oci://ghcr.io/zohebshaikh/atlas/charts"
+    version: 0.1.0-dev.539ba56

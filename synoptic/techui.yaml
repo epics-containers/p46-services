@@ -1,7 +1,10 @@
 beamline:
-  short_dom: "P46"
-  long_dom: "BL46P"
+  domain: "p46"
+  location: "bl46p"
   desc: "P46 Beamline or Tech Area"
+  # placeholder: the tech-ui pre-commit hook rewrites https://xxx-opis/ in
+  # the generated screens to ../, so they carry no host name
+  url: xxx-opis
 
 # add components for techUI-builder to build screens for
 components: {}
