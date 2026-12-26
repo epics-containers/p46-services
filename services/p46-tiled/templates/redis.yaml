@@ -1,0 +1,45 @@
+# Streaming cache for Tiled websocket subscriptions (tiled.config.streaming_cache).
+# It holds recent events for replay (`start=`), so it needs no persistence.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: p46-tiled-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: p46-tiled-redis
+  template:
+    metadata:
+      labels:
+        app: p46-tiled-redis
+    spec:
+      containers:
+        - name: redis
+          image: docker.io/library/redis:8.4-alpine
+          args: ["--save", "", "--appendonly", "no"]
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: p46-tiled-redis
+spec:
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+  selector:
+    app: p46-tiled-redis

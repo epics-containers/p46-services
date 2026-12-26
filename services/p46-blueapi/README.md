@@ -27,14 +27,12 @@ To request an Ingress for `p46-blueapi.diamond.ac.uk` in the `p46-beamline` name
   --detector '{subdirectory}/{scan_number}/{instrument}-{scan_number}-{detector}'
   ```
 
-  **Note:** `numtracker-staging` will be replaced with `numtracker`. See [this issue](https://github.com/epics-containers/services-template-helm/issues/97) for more details.
-
 4. If blueapi auth is enabled, add the client secret and cookie secret to `templates/secret.yaml`:
 
   - To obtain the client secret, Create a ticket in [Keycloak Client registration](https://jira.diamond.ac.uk/servicedesk/customer/portal/5/create/176) with  
     - Hostname: `https://p46-blueapi.diamond.ac.uk`
     - Keycloak Environment: Dev/Test and Production
-    - ClientId: `p46Blueapi`
+    - ClientId: `p46-blueapi`
     - GPG Public Key: Please follow docs [here](https://dev-guide.diamond.ac.uk/authn/how-tos/request-a-registration-with-keycloak/)
 
     You may receive separate credentials for the identity, identity-dev, and identity-test Diamond Keycloak services. By default use the identity credentials.

@@ -1,6 +1,10 @@
 blueapi:
   image:
-    tag: "1.14.0"
+    # TODO: drop once released. Built from
+    # https://github.com/DiamondLightSource/blueapi/tree/return-tiled-node (2a20ca6), which returns
+    # the Tiled path of a submitted task, for the p46 UI to subscribe to.
+    repository: ghcr.io/zohebshaikh/blueapi
+    tag: "1.22.1-dev46"
   debug:
     enabled: true  
   ingress:
@@ -38,8 +42,6 @@ blueapi:
         - kind: deviceManager
           module: dodal.beamlines.training_rig
         - kind: planFunctions
-          module: htss_rig_bluesky.plans
-        - kind: planFunctions
           module: dodal.plans
         - kind: planFunctions
           module: dodal.plan_stubs
@@ -59,14 +61,14 @@ blueapi:
         enabled: true
 
     oidc:
-      well_known_url: "https://identity.diamond.ac.uk/realms/dls/.well-known/openid-configuration"
+      issuer: "https://identity.diamond.ac.uk/realms/dls"
       client_id: "blueapiCli"
       client_audience: "account"
       logout_redirect_endpoint: "oauth2/sign_out"
     
     
     numtracker:
-      url: https://numtracker-staging.diamond.ac.uk/graphql
+      url: https://numtracker.diamond.ac.uk/graphql
     
     
     tiled:
@@ -112,6 +114,9 @@ oauth2:
       "GET=^/config/oidc",
       "GET=^/healthz",
       ]
+      api_routes=[
+      "^/api/v1/"
+      ]
       whitelist_domains=["identity.diamond.ac.uk"]
   ingress:
     enabled: true
@@ -133,7 +138,7 @@ oauth2:
       providers:
         - provider: oidc
           id: identity.diamond.ac.uk
-          clientID: p46Blueapi
+          clientID: p46-blueapi
           clientSecret: ${OAUTH2_PROXY_CLIENT_SECRET}
           oidcConfig:
             insecureAllowUnverifiedEmail: true

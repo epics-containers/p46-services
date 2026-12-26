@@ -1,0 +1,66 @@
+p46:
+  ui-base:
+    identityProvider: prod
+    # Keycloak client `p46`; its secrets are in ui-keycloak-secret (templates/secret.yaml).
+    host: p46.diamond.ac.uk
+
+    # Adds the Count page, which needs blueapi to return tiled_path (see p46-blueapi). The chart
+    # itself is unchanged since 539ba56.
+    image:
+      tag: 0.1.0-dev.192cb5c
+
+    # A list replaces the chart's, so all upstreams are repeated.
+    upstreams:
+      # Blueapi goes through the p46-blueapi ingress and its oauth2-proxy, which accepts the
+      # bearer token this proxy injects (skip_jwt_bearer_tokens).
+      - id: blueapi
+        path: /api/blueapi/
+        rewriteTarget: /
+        target:
+          external:
+            uri: https://p46-blueapi.diamond.ac.uk
+
+      # Tiled and glazed go through the p46-tiled ingress and its oauth2-proxy, which accepts
+      # the bearer token this proxy injects (skip_jwt_bearer_tokens).
+      - id: tiled
+        path: /api/data/
+        rewriteTarget: /api/v1/
+        target:
+          external:
+            uri: https://p46-tiled.diamond.ac.uk
+
+      # Live Tiled events: Tiled's websocket rejects the bearer header this proxy injects;
+      # glazed turns it into Tiled's first-message auth. p46-tiled serves glazed at /glazed/.
+      - id: glazed
+        path: /api/glazed/
+        rewriteTarget: /glazed/
+        ws: true
+        target:
+          external:
+            uri: https://p46-tiled.diamond.ac.uk
+
+      - id: supergraph
+        path: /api/supergraph
+        rewriteTarget: /graphql
+        passHostHeader: false
+        target:
+          external:
+            uri: https://graph.diamond.ac.uk
+
+    oauth2-proxy:
+      # The client ID is not secret, so it is set here; only the client and cookie secrets
+      # come from ui-keycloak-secret.
+      proxyVarsAsSecrets: false
+      extraEnv:
+        - name: OAUTH2_PROXY_CLIENT_ID
+          value: p46
+        - name: OAUTH2_PROXY_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: ui-keycloak-secret
+              key: client-secret
+        - name: OAUTH2_PROXY_COOKIE_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: ui-keycloak-secret
+              key: cookie-secret
